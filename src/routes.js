@@ -1,6 +1,13 @@
 import React from 'react'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
+const Proveedores = React.lazy(() => import('./views/mis-datos/Proveedores'))
+const Historial = React.lazy(() => import('./views/mis-datos/Historial'))
+const NuevaListaPrecios = React.lazy(() => import('./views/procesos/NuevaListaPrecios'))
+const Busqueda = React.lazy(() => import('./views/procesos/Busqueda'))
+const Exportar = React.lazy(() => import('./views/procesos/Exportar'))
+const Perfil = React.lazy(() => import('./views/pages/perfil/Perfil'))
+const MisFacturas = React.lazy(() => import('./views/pages/perfil/MisFacturas'))
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
 const Typography = React.lazy(() => import('./views/theme/typography/Typography'))
 
@@ -54,6 +61,13 @@ const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 const routes = [
   { path: '/', exact: true, name: 'Home' },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/mis-datos/proveedores', name: 'Proveedores', element: Proveedores },
+  { path: '/mis-datos/historial', name: 'Historial', element: Historial },
+  { path: '/procesos/nueva-lista-precios', name: 'Lista de precios', element: NuevaListaPrecios },
+  { path: '/procesos/busqueda', name: 'Búsqueda', element: Busqueda },
+  { path: '/procesos/exportar', name: 'Exportar', element: Exportar },
+  { path: '/perfil', name: 'Perfil', element: Perfil },
+  { path: '/mis-facturas', name: 'Mis facturas', element: MisFacturas },
   { path: '/theme', name: 'Theme', element: Colors, exact: true },
   { path: '/theme/colors', name: 'Colors', element: Colors },
   { path: '/theme/typography', name: 'Typography', element: Typography },

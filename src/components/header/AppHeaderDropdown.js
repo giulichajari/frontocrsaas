@@ -1,92 +1,72 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import {
   CAvatar,
-  CBadge,
   CDropdown,
-  CDropdownDivider,
   CDropdownHeader,
   CDropdownItem,
   CDropdownMenu,
   CDropdownToggle,
 } from '@coreui/react'
-import {
-  cilBell,
-  cilCreditCard,
-  cilCommentSquare,
-  cilEnvelopeOpen,
-  cilFile,
-  cilLockLocked,
-  cilSettings,
-  cilTask,
-  cilUser,
-} from '@coreui/icons'
+import { cilLockLocked, cilUser, cilFile } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
+import { API_BASE_URL } from '../../config'
 
-import avatar8 from './../../assets/images/avatars/8.jpg'
+const logoUrl = (path) => {
+  if (!path) return undefined
+  if (path.startsWith('http')) return path
+  const base = API_BASE_URL.replace(/\/$/, '')
+  return path.startsWith('/') ? base + path : base + '/' + path
+}
 
 const AppHeaderDropdown = () => {
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const [logo, setLogo] = useState(null)
+
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (!token) return
+    fetch(`${API_BASE_URL}/api/empresa`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => data?.logo != null && setLogo(data.logo))
+      .catch(() => {})
+  }, [])
+
+  const handleLogout = () => {
+    dispatch({ type: 'auth/logout' })
+    navigate('/login', { replace: true })
+  }
+
   return (
     <CDropdown variant="nav-item">
       <CDropdownToggle placement="bottom-end" className="py-0 pe-0" caret={false}>
-        <CAvatar src={avatar8} size="md" />
+        <CAvatar
+          src={logoUrl(logo) || undefined}
+          size="md"
+          style={!logo ? { backgroundColor: '#fff', border: '1px solid #dee2e6' } : undefined}
+        />
       </CDropdownToggle>
       <CDropdownMenu className="pt-0" placement="bottom-end">
-        <CDropdownHeader className="bg-body-secondary fw-semibold mb-2">Account</CDropdownHeader>
-        <CDropdownItem href="#">
-          <CIcon icon={cilBell} className="me-2" />
-          Updates
-          <CBadge color="info" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilEnvelopeOpen} className="me-2" />
-          Messages
-          <CBadge color="success" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilTask} className="me-2" />
-          Tasks
-          <CBadge color="danger" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilCommentSquare} className="me-2" />
-          Comments
-          <CBadge color="warning" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownHeader className="bg-body-secondary fw-semibold my-2">Settings</CDropdownHeader>
-        <CDropdownItem href="#">
+        <CDropdownHeader className="bg-body-secondary fw-semibold mb-2">Cuenta</CDropdownHeader>
+        <CDropdownItem
+          href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/perfil') }}
+        >
           <CIcon icon={cilUser} className="me-2" />
-          Profile
+          Perfil
         </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilSettings} className="me-2" />
-          Settings
-        </CDropdownItem>
-        <CDropdownItem href="#">
-          <CIcon icon={cilCreditCard} className="me-2" />
-          Payments
-          <CBadge color="secondary" className="ms-2">
-            42
-          </CBadge>
-        </CDropdownItem>
-        <CDropdownItem href="#">
+        <CDropdownItem
+          href="#"
+          onClick={(e) => { e.preventDefault(); navigate('/mis-facturas') }}
+        >
           <CIcon icon={cilFile} className="me-2" />
-          Projects
-          <CBadge color="primary" className="ms-2">
-            42
-          </CBadge>
+          Mis facturas
         </CDropdownItem>
-        <CDropdownDivider />
-        <CDropdownItem href="#">
+        <CDropdownItem href="#" onClick={(e) => { e.preventDefault(); handleLogout(); }}>
           <CIcon icon={cilLockLocked} className="me-2" />
-          Lock Account
+          Cerrar sesión
         </CDropdownItem>
       </CDropdownMenu>
     </CDropdown>
